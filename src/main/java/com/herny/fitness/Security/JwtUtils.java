@@ -7,12 +7,14 @@ import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.security.Key;
 import java.util.Date;
+import java.util.List;
 
 import static java.util.stream.Collectors.toList;
 
@@ -33,14 +35,12 @@ public class JwtUtils {
     private Key key(){
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
     }
-    public String generateTokenFromUsername(UserDetails userDetails){
+    public String generateToken(String userId, String role){
 
-    String userName= userDetails.getUsername();
+//    String userName= userDetails.getUsername();
         return Jwts.builder()
-                .subject(userName)
-                .claim("roles", userDetails.getAuthorities().stream()
-                        .map(GrantedAuthority::getAuthority)
-                        .toList())
+                .subject(userId)
+                .claim("roles", List.of(new SimpleGrantedAuthority(role)))
                 .issuedAt(new Date())
                 .expiration(new Date(new Date().getTime() + jwtExpiration))
                 .signWith(key())
@@ -65,7 +65,7 @@ public boolean validateJwtToken(String jwtToken){
                 .build().parseSignedClaims(jwt).getPayload();
     }
 
-    public String getUserNameFromToken(String jwt) {
+    public String getUserIdFromToken(String jwt) {
         return Jwts.parser().verifyWith((SecretKey) key())
                 .build().parseSignedClaims(jwt)
                 .getPayload().getSubject();

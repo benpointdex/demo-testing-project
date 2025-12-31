@@ -30,7 +30,7 @@ public class SecurityConfig {
                     .authorizeHttpRequests(authorizeRequest->
                             authorizeRequest.requestMatchers("/api/admin/**").hasRole("ADMIN")
                                     .requestMatchers("/api/login/**").permitAll()
-                                    .anyRequest().permitAll()
+                                    .anyRequest().authenticated()
                     );
             httpSecurity.addFilterBefore(authenticationCustomFilter, UsernamePasswordAuthenticationFilter.class);
             return httpSecurity.build();
@@ -39,16 +39,6 @@ public class SecurityConfig {
         @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration builder){
            return builder.getAuthenticationManager();
-        }
-
-        @Bean
-    public UserDetailsService userDetailsService(){
-            UserDetails userDetails= User.builder()
-                    .username("admin")
-                    .password(passwordEncoder().encode("password"))
-                    .roles("USER")
-                    .build();
-            return new InMemoryUserDetailsManager(userDetails);
         }
 
         @Bean

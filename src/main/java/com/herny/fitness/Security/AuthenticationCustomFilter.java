@@ -24,15 +24,14 @@ import java.util.List;
 public class AuthenticationCustomFilter extends OncePerRequestFilter {
     @Autowired
     private JwtUtils jwtUtils;
-//    @Autowired
-//    private UserDetailsService userDetailsService;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         try {
             String jwt=parseJwt(request);
             if (jwt!=null && jwtUtils.validateJwtToken(jwt)){
                 System.out.println("TOKEN THERE: "+ jwt);
-                String userName = jwtUtils.getUserNameFromToken(jwt);
+                String userId = jwtUtils.getUserIdFromToken(jwt);
 //                UserDetails userDetails = userDetailsService.loadUserByUsername(userName);
                 Claims claims = jwtUtils.getAllClaims(jwt);
                 List<String> roles= claims.get("roles", List.class);
@@ -46,10 +45,9 @@ public class AuthenticationCustomFilter extends OncePerRequestFilter {
                             .toList();
                 }
 
-                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(userName,
+                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(userId,
                         null,
-List.of());
-//                        userDetails.getAuthorities());
+                        authorities);
                 authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
             }
